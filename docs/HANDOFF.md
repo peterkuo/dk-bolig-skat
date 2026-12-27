@@ -49,3 +49,11 @@
 | `id` | Bea Balik Nama & Pajak Rumah DK | Hitung bea pendaftaran rumah & KPR (Tinglysningsafgift) serta pajak properti 2024+ (Ejendomsværdiskat) Denmark secara offline. |
 | `vi` | Phí trước bạ & Thuế nhà Đan Mạch | Tính ngoại tuyến phí đăng ký sang tên, thế chấp (Tinglysningsafgift) và thuế nhà ở 2024+ (Ejendomsværdiskat) tại Đan Mạch. |
 | `th` | ค่าจดทะเบียนและภาษีบ้านเดนมาร์ก | คำนวณค่าธรรมเนียมจดทะเบียนโอน-จำนอง (Tinglysningsafgift) และภาษีบ้าน 2024+ (Ejendomsværdiskat) ของเดนมาร์กแบบออฟไลน์ |
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T20:03:22.336Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/dk-bolig-skat（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/dk-bolig-skat/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs dk-bolig-skat --sync --queue` 投遞至 `webApps` 待合批收錄。
