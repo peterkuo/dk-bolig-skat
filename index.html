@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="DK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="dk-bolig-skat — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#1d4438">
+  <meta name="description" content="Calculate Denmark home buying Tinglysningsafgift (0.6% + DKK 1,850 deed &amp; 1.45%/1.25% + DKK 1,825 mortgage, rounded up to 100 kr.) and 2024+ Ejendomsværdiskat (0.51% / 1.4% on 80% valuation). 100% local and offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="dk-bolig-skat">
-  <meta property="og:description" content="dk-bolig-skat — a simple offline counter for phones, tablets and desktops.">
-  <title>dk-bolig-skat</title>
+  <meta property="og:title" content="DK Tinglysning &amp; Boligskat">
+  <meta property="og:description" content="Denmark Tinglysningsafgift (skøde &amp; pantebrev) + 2024+ Ejendomsværdiskat (0.51% / 1.4% on 80% valuation) offline calculator.">
+  <title>DK Tinglysning &amp; Boligskat</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -25,28 +26,273 @@
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">dk-bolig-skat</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="app-header">
+      <div class="brand">
+        <strong id="appTitle" data-text="appTitle">DK Tinglysning &amp; Boligskat</strong>
+        <span class="region-pill" dir="ltr" data-text="regionPill">DK</span>
+        <small class="meta-ver" dir="ltr"><span id="version"></span> · Beta <span class="byline">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="review-banner" role="status" hidden>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4m0 3.2v.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabCalc">Calculator</button>
+      <button id="tabBreakdown" type="button" role="tab" aria-selected="false" aria-controls="panelResults" data-text="tabBreakdown">Breakdown</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelInputs" class="panel is-active" aria-labelledby="tabCalc">
+        <div id="mobileSummaryStrip" class="card mobile-summary">
+          <div class="ms-kpis num">
+            <div>
+              <span data-text="mvTitleTinglysning">Tinglysning (Closing)</span>
+              <strong id="mvTinglysningOut" dir="ltr">0 kr.</strong>
+            </div>
+            <div>
+              <span data-text="mvTitleAnnualTax">Ejendomsværdiskat / yr</span>
+              <strong id="mvAnnualTaxOut" dir="ltr">0 kr.</strong>
+              <small id="mvMonthlyOut" class="muted" dir="ltr">0 kr./mo</small>
+            </div>
+          </div>
+          <div class="ms-actions">
+            <button id="mobileShareBtn" type="button" class="btn-secondary">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span data-text="share">Share summary</span>
+            </button>
+            <button id="goBreakdownBtn" type="button" class="btn-primary" data-text="tabBreakdown">Breakdown</button>
+          </div>
+        </div>
+
+        <div class="card inputs-card">
+          <div class="card-head">
+            <h1 class="card-title" data-text="secInputs">Purchase &amp; Valuation</h1>
+            <span class="region-tag" data-text="regionBanner">Denmark rules (Skattestyrelsen 2025–2026)</span>
+          </div>
+
+          <div class="field">
+            <span class="field-label" data-text="taxYearLabel">Rule year</span>
+            <div class="seg-row" role="group">
+              <button id="year2025Btn" type="button" class="seg-btn" data-year="2025" aria-pressed="false" data-text="taxYear2025">2025 (1.45% mortgage · 9.2M limit)</button>
+              <button id="year2026Btn" type="button" class="seg-btn" data-year="2026" aria-pressed="true" data-text="taxYear2026">2026 (1.25% mortgage · 9.007M limit)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="priceInput" class="field-label" data-text="priceLabel">Purchase price (Købesum)</label>
+            <div class="input-unit">
+              <input id="priceInput" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="3500000">
+              <span class="unit-tag" dir="ltr">DKK</span>
+            </div>
+            <div class="preset-row" role="group" aria-label="Price presets">
+              <button type="button" class="chip-btn" data-price="2000000" dir="ltr">2.0M</button>
+              <button type="button" class="chip-btn" data-price="3500000" dir="ltr">3.5M</button>
+              <button type="button" class="chip-btn" data-price="5000000" dir="ltr">5.0M</button>
+              <button type="button" class="chip-btn" data-price="12500000" dir="ltr">12.5M</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="mortgageInput" class="field-label" data-text="mortgageLabel">Mortgage principal (Pantebrev)</label>
+              <span id="mortgageHint" class="hint-inline num">LTV 80.0%</span>
+            </div>
+            <div class="input-unit">
+              <input id="mortgageInput" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="2800000">
+              <span class="unit-tag" dir="ltr">DKK</span>
+            </div>
+            <div class="preset-row" role="group" aria-label="LTV presets">
+              <button type="button" class="chip-btn" data-ltv="0" data-text="ltvCash">0% Cash</button>
+              <button type="button" class="chip-btn" data-ltv="60" data-text="ltv60">60% LTV</button>
+              <button type="button" class="chip-btn" data-ltv="80" data-text="ltv80">80% LTV</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="valuationInput" class="field-label" data-text="valuationLabel">Public valuation (Ejendomsværdi)</label>
+              <span id="valuationHint" class="hint-inline num"></span>
+            </div>
+            <div class="input-unit">
+              <input id="valuationInput" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="3500000">
+              <span class="unit-tag" dir="ltr">DKK</span>
+            </div>
+            <div class="preset-row" role="group" aria-label="Valuation shortcuts">
+              <button id="syncValBtn" type="button" class="chip-btn" data-text="valSamePrice">= Purchase price</button>
+            </div>
+          </div>
+
+          <details id="advancedSec" class="adv-sec">
+            <summary data-text="advancedSummary">Exemptions &amp; registration options</summary>
+            <div class="adv-body">
+              <div class="field">
+                <span class="field-label" data-text="deedModeLabel">Deed registration (Skøde)</span>
+                <div class="seg-row" role="group">
+                  <button id="deedStdBtn" type="button" class="seg-btn" data-deed="true" aria-pressed="true" data-text="deedStandard">Purchase (0.6% + 1,850 kr.)</button>
+                  <button id="deedSkipBtn" type="button" class="seg-btn" data-deed="false" aria-pressed="false" data-text="deedExempt">Refinance / Andelsbolig (0 kr.)</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="creditInput" class="field-label" data-text="transferCreditLabel">Existing mortgage duty credit (Afgiftspantebrev)</label>
+                <div class="input-unit">
+                  <input id="creditInput" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="0">
+                  <span class="unit-tag" dir="ltr">DKK</span>
+                </div>
+                <small class="muted" data-text="transferCreditHint"></small>
+              </div>
+            </div>
+          </details>
+
+          <div class="panel-actions">
+            <button id="loadSampleBtn" type="button" class="btn-secondary" data-text="loadSample">Load 12.5M sample</button>
+            <button id="resetBtn" type="button" class="btn-ghost-danger" data-text="reset">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panelResults" class="panel" aria-labelledby="tabBreakdown">
+        <div class="card hero-card" aria-live="polite">
+          <div class="hero-pair">
+            <div class="hero-metric">
+              <span class="hero-lbl" data-text="heroTinglysningLabel">Total Tinglysningsafgift (one-time)</span>
+              <output id="heroTinglysningOut" class="hero-num num" dir="ltr">0 kr.</output>
+              <span id="heroTinglysningSub" class="hero-sub num"></span>
+            </div>
+            <div class="hero-metric">
+              <span class="hero-lbl" data-text="heroAnnualTaxLabel">Annual Ejendomsværdiskat (2024+)</span>
+              <output id="heroAnnualTaxOut" class="hero-num num" dir="ltr">0 kr.</output>
+              <span id="heroAnnualTaxSub" class="hero-sub num"></span>
+            </div>
+          </div>
+
+          <div class="three-cards">
+            <div class="sub-box">
+              <div class="sb-head">
+                <span class="sb-title" data-text="cardDeedTitle">Skøde (Title Deed)</span>
+                <span id="deedBadge" class="rate-badge" dir="ltr">0.6%</span>
+              </div>
+              <div id="deedTotalOut" class="sb-main num" dir="ltr">0 kr.</div>
+              <dl class="sb-dl num">
+                <div><dt data-text="lblFixedFee">Fixed fee</dt><dd id="deedFixedOut" dir="ltr">0 kr.</dd></div>
+                <div><dt id="deedVarLabel">Variable</dt><dd id="deedVarOut" dir="ltr">0 kr.</dd></div>
+              </dl>
+              <small id="deedNote" class="muted" hidden></small>
+            </div>
+
+            <div class="sub-box">
+              <div class="sb-head">
+                <span class="sb-title" data-text="cardMortgageTitle">Pantebrev (Mortgage)</span>
+                <span id="mortgageBadge" class="rate-badge" dir="ltr">1.25%</span>
+              </div>
+              <div id="mortgageTotalOut" class="sb-main num" dir="ltr">0 kr.</div>
+              <dl class="sb-dl num">
+                <div><dt data-text="lblFixedFee">Fixed fee</dt><dd id="mortgageFixedOut" dir="ltr">0 kr.</dd></div>
+                <div><dt id="mortgageVarLabel">Variable</dt><dd id="mortgageVarOut" dir="ltr">0 kr.</dd></div>
+              </dl>
+              <small id="mortgageNote" class="muted num" hidden></small>
+            </div>
+
+            <div class="sub-box is-tax">
+              <div class="sb-head">
+                <span class="sb-title" data-text="cardTaxTitle">Ejendomsværdiskat</span>
+                <span class="rate-badge is-tax" dir="ltr">0.51 / 1.4%</span>
+              </div>
+              <div id="taxAnnualOut" class="sb-main num" dir="ltr">0 kr.</div>
+              <dl class="sb-dl num">
+                <div><dt data-text="lblTaxableBasis">80% taxable basis</dt><dd id="taxBasisOut" dir="ltr">0 kr.</dd></div>
+                <div><dt data-text="lblTier1">Up to limit (0.51%)</dt><dd id="taxTier1Out" dir="ltr">0 kr.</dd></div>
+                <div><dt data-text="lblTier2">Above limit (1.40%)</dt><dd id="taxTier2Out" dir="ltr">0 kr.</dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="shareBtn" type="button" class="btn-primary">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span data-text="share">Share summary</span>
+            </button>
+            <button id="copySummaryBtn" type="button" class="btn-secondary">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span data-text="copySummary">Copy summary</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="6" y="14" width="12" height="7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span data-text="printA4">Print A4</span>
+            </button>
+            <button id="exportCsvBtn" type="button" class="btn-secondary">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span data-text="exportCsv">Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card breakdown-card">
+          <div class="viz-head">
+            <h2 class="card-subtitle" data-text="vizTitle">Closing duty split &amp; 0.51% / 1.4% tier</h2>
+            <div class="legend">
+              <span><i class="swatch is-deed"></i><span data-text="legendDeed">Skøde</span></span>
+              <span><i class="swatch is-mortgage"></i><span data-text="legendMortgage">Pantebrev</span></span>
+            </div>
+          </div>
+
+          <svg class="comp-svg" viewBox="0 0 560 16" role="img" aria-label="Tinglysningsafgift split">
+            <rect x="0" y="0" width="560" height="16" rx="4" class="svg-track"/>
+            <rect id="svgDeedBar" x="0" y="0" width="220" height="16" rx="4" class="svg-deed"/>
+            <rect id="svgMortgageBar" x="220" y="0" width="340" height="16" rx="2" class="svg-mortgage"/>
+          </svg>
+
+          <div class="meter-row">
+            <div class="meter-top">
+              <span id="meterLimitLabel">80% basis vs progression limit</span>
+              <span id="meterLimitMeta" class="num" dir="ltr">0 / 9.007.000 kr.</span>
+            </div>
+            <div class="bar-track" aria-hidden="true"><div id="tierBarFill" class="bar-fill"></div></div>
+            <small id="tierStatusNote" class="muted num"></small>
+          </div>
+
+          <div class="table-wrap">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th data-text="colItem">Item</th>
+                  <th class="num" data-text="colBase">Base</th>
+                  <th data-text="colRule">Rate &amp; Rule</th>
+                  <th class="num" data-text="colAmount">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="specTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p id="disclaimerInline" class="disclaimer" data-text="disclaimerInline"></p>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+
     <div class="lang-row">
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <div class="guide-body">
+      <h3 data-text="guideTitle">Denmark Home Buying Duty &amp; Property Tax (2025–2026)</h3>
+      <p data-text="guideRule1"></p>
+      <p data-text="guideRule2"></p>
+      <p class="disclaimer" data-text="guideDisclaimer"></p>
+    </div>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,6 +314,7 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -77,6 +324,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

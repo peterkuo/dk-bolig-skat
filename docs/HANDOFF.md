@@ -1,41 +1,51 @@
 # dk-bolig-skat 接手紀錄
 
-## 施工前查核與適用條件
+## 版本與發布狀態
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **專案 Slug**：`dk-bolig-skat`
+- **顯示名稱**：DK Tinglysning & Boligskat（丹麥買房登記費與房產稅）
+- **版本**：`v001 · Beta`
+- **地區分類**：**(A) 類硬法規地區限定**（`data-region="DK"`，Denmark）
+- **法規年度**：`2025-2026`（`LAW_META.reviewDue = '2026-12-31'`，適用 `Skattestyrelsen` / `Vurderingsstyrelsen` / `Tinglysningsretten`）
+- **發布狀態**：**已完成本機提交，待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`**（尚無遠端倉，未執行 `gh repo create` 或 `git push`）。
 
-## 預覽編號
+## 硬防線與評審團 2.1 驗收結果
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- `node tools/prepare-preview.mjs`：`Preview v001`（含 `offline.html` 一致）
+- `node --test tools/verify.mjs`：**19 / 19 全數通過**（含 `LAW_META`、`Date.UTC` 跨年度檢測、`Tinglysningsafgift` 2025/2026 進位與抵減、`Ejendomsværdiskat` 0.51%/1.4% 80% 估值、雙語回退、`directory-names.json` 18 語、SW 與離線白名單）
+- `node ..\webapp-kit\tools\stability-lint.mjs . --strict`：**PASS（0 error / 0 warn）**
+- `node ..\webapp-kit\tools\stability-smoke.mjs dk-bolig-skat`：**PASS（8 / 8 關）**
+- **無頭實機雙端量測**（Edge Headless，隔離上下文並設定 `Browser.setDownloadBehavior: deny`）：
+  - 桌機 `1280×800`：`scrollHeight: 814`、`shRatio: 1.02`、`headerHeight: 44px`、`scrollWidth === clientWidth`（無水平溢位）
+  - 手機 `390×844`：`headerHeight: 44px`（≤ 56px）、`scrollWidth: 390`、Tab 1 `shRatio: 1.24`、Tab 2 `shRatio: 1.74`
+- **獨立唯讀「評審團 2.1」閉環分數**：**95 / 100（PASS，零 P0 / P1 / P2）**
+  - 第 1 輪：93 / 100（零 P0/P1；回報 3 項 P2：桌機三欄小卡 `kr.` 折行、明細表硬編碼千分位與小數點、手機 `#mobileShareBtn` 雙行折行）
+  - 第 2 輪（修繕後複驗）：**95 / 100（零 P0 / P1 / P2）**，合規底線燈號 R105 / R110 / R099 / R053 / R127 / R130 / R203 全數 PASS。
 
-## 歷史版本
+## 適用條件與待轉正事項
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+- **Beta 期雙語豁免**：UI 語系為 `APP_LANGS = ['da', 'en']`，首選不支援依 `languages.md` 嚴格回退 `en`；`#language` 已依 `R127` 收折於「？」彈窗頂端。
+- **轉正式版前待辦**：依 `languages.md` 與 `PERSONA-QA.md` 補齊全 18 語系 UI 翻譯、實機 iPhone Safari / Android Chrome / iPad 安裝與 `window.print()` A4 實測，並摘除 `Beta` 標記。
 
-## 正式站瀏覽統計
+## 公開清單 18 語系一句話自然簡介草稿（R040）
 
-- 使用 taione 的 GoatCounter，限定正式站 /dk-bolig-skat/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 dk-bolig-skat 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+| 語系 | 公開短名（`directory-names.json`） | 一句話自然簡介草稿 |
+| --- | --- | --- |
+| `en` | DK Deed Duty & Property Tax | Calculate Denmark home-buying registration duty (Tinglysningsafgift) and 2024+ property value tax (Ejendomsværdiskat) offline. |
+| `zh-TW` | 丹麥買房登記費與房產稅 | 離線試算丹麥買房過戶／貸款登記費（Tinglysningsafgift）與 2024+ 房產價值稅（Ejendomsværdiskat），僅適用丹麥。 |
+| `zh-CN` | 丹麦买房登记费与房产税 | 离线试算丹麦买房过户与贷款登记费（Tinglysningsafgift）及 2024+ 房产价值税（Ejendomsværdiskat），仅适用丹麦。 |
+| `ja` | デンマーク不動産登記税・固定資産税 | デンマークの不動産登記税（Tinglysningsafgift）と2024年以降の評価額ベース住宅税（Ejendomsværdiskat）をオフライン試算。 |
+| `ko` | 덴마크 주택 등기세·보유세 | 덴마크 주택 매수 등기세(Tinglysningsafgift)와 2024+ 재산가치세(Ejendomsværdiskat)를 오프라인으로 계산합니다(덴마크 전용). |
+| `es` | Registro e Impuesto Vivienda DK | Calcula sin conexión el impuesto registral de compra de vivienda (Tinglysningsafgift) e Ejendomsværdiskat 2024+ en Dinamarca. |
+| `pt` | Registro e Imposto Imóvel DK | Calcule offline a taxa de registro imobiliário (Tinglysningsafgift) e o imposto predial 2024+ (Ejendomsværdiskat) da Dinamarca. |
+| `fr` | Frais Notaire & Taxe Immo DK | Calculez hors ligne les droits d’enregistrement (Tinglysningsafgift) et la taxe foncière 2024+ (Ejendomsværdiskat) au Danemark. |
+| `de` | DK Grundbuch- & Grundsteuer | Berechnen Sie dänische Eintragungsgebühren (Tinglysningsafgift) und die Immobiliensteuer 2024+ (Ejendomsværdiskat) offline. |
+| `it` | Imposta Casa & Mutuo DK | Calcola offline l’imposta di registro immobiliare (Tinglysningsafgift) e la tassa sulla casa 2024+ (Ejendomsværdiskat) in Danimarca. |
+| `ru` | Налог на жильё в Дании | Офлайн-расчёт датской пошлины за регистрацию сделки (Tinglysningsafgift) и налога на недвижимость 2024+ (Ejendomsværdiskat). |
+| `tr` | DK Tapu ve Konut Vergisi | Danimarka konut alımı tapu harcı (Tinglysningsafgift) ve 2024+ emlak değer vergisini (Ejendomsværdiskat) çevrimdışı hesaplayın. |
+| `ar` | رسوم التسجيل وضريبة السكن بالدنمارك | احسب دون إنترنت رسوم تسجيل العقار والرهن العقاري وضريبة قيمة المسكن 2024+ في الدنمارك. |
+| `hi` | डेनमार्क आवास पंजीकरण व कर | डेनमार्क में घर खरीद पंजीकरण शुल्क (Tinglysningsafgift) और 2024+ संपत्ति मूल्य कर (Ejendomsværdiskat) की ऑफ़लाइन गणना करें। |
+| `bn` | ডেনমার্ক বাড়ি নিবন্ধন ও কর | ডেনমার্কে বাড়ি কেনার নিবন্ধন শুল্ক (Tinglysningsafgift) এবং ২০২৪+ সম্পত্তি মূল্য কর (Ejendomsværdiskat) অফলাইনে হিসাব করুন। |
+| `id` | Bea Balik Nama & Pajak Rumah DK | Hitung bea pendaftaran rumah & KPR (Tinglysningsafgift) serta pajak properti 2024+ (Ejendomsværdiskat) Denmark secara offline. |
+| `vi` | Phí trước bạ & Thuế nhà Đan Mạch | Tính ngoại tuyến phí đăng ký sang tên, thế chấp (Tinglysningsafgift) và thuế nhà ở 2024+ (Ejendomsværdiskat) tại Đan Mạch. |
+| `th` | ค่าจดทะเบียนและภาษีบ้านเดนมาร์ก | คำนวณค่าธรรมเนียมจดทะเบียนโอน-จำนอง (Tinglysningsafgift) และภาษีบ้าน 2024+ (Ejendomsværdiskat) ของเดนมาร์กแบบออฟไลน์ |
