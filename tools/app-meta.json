@@ -1,0 +1,60 @@
+{
+  "slug": "dk-bolig-skat",
+  "region": "DK",
+  "modelFamily": "M11",
+  "defaultLang": "da",
+  "themeColor": "#b91c1c",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "DK Boligskat 2026 (Ejendomsværdiskat & Grundskyld)",
+  "displayNameZh": "丹麥 2026 房產稅（房屋價值稅與地價稅）",
+  "shortName": "DK Boligskat 2026",
+  "descriptionEn": "Calculate 2026 Denmark annual property taxes offline: Ejendomsværdiskat (5.1‰ / 14.0‰ on 80% caution base, DKK 9,007,000 progression limit) and municipal Grundskyld (80% land valuation × municipal promille).",
+  "langs": ["da", "en", "zh-TW"],
+  "presets": {
+    "standard4m": {
+      "propertyValDkk": "4000000.00",
+      "landValDkk": "1500000.00",
+      "municipalPromille": "7.4"
+    },
+    "copenhagen5m": {
+      "propertyValDkk": "5000000.00",
+      "landValDkk": "1000000.00",
+      "municipalPromille": "5.1"
+    },
+    "boundary9m": {
+      "propertyValDkk": "11258750.00",
+      "landValDkk": "3000000.00",
+      "municipalPromille": "5.1"
+    },
+    "luxury15m": {
+      "propertyValDkk": "15000000.00",
+      "landValDkk": "4000000.00",
+      "municipalPromille": "6.0"
+    }
+  },
+  "directoryNames": {
+    "en": "DK Deed Duty & Property Tax",
+    "zh-TW": "丹麥買房登記費與房產稅",
+    "zh-CN": "丹麦买房登记费与房产税",
+    "ja": "デンマーク不動産登記税・固定資産税",
+    "ko": "덴마크 주택 등기세·보유세",
+    "es": "Registro e Impuesto Vivienda DK",
+    "pt": "Registro e Imposto Imóvel DK",
+    "fr": "Frais Notaire & Taxe Immo DK",
+    "de": "DK Grundbuch- & Grundsteuer",
+    "it": "Imposta Casa & Mutuo DK",
+    "ru": "Налог на жильё в Дании",
+    "tr": "DK Tapu ve Konut Vergisi",
+    "ar": "رسوم التسجيل وضريبة السكن بالدنمارك",
+    "hi": "डेनमार्क आवास पंजीकरण व कर",
+    "bn": "ডেনমার্ক বাড়ি নিবন্ধন ও কর",
+    "id": "Bea Balik Nama & Pajak Rumah DK",
+    "vi": "Phí trước bạ & Thuế nhà Đan Mạch",
+    "th": "ค่าจดทะเบียนและภาษีบ้านเดนมาร์ก"
+  },
+  "lawScopeZh": "丹麥 2026 房產稅（Ejendomsskatteloven）：80% 謹慎原則稅基（20% forsigtighedsprincip）、房屋價值稅（Ejendomsværdiskat 5.1‰／超過 DKK 9,007,000 課 14.0‰）與市政地價稅（Grundskyld 0–30‰）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "丹麥 2026 房產稅（房屋價值稅 Ejendomsværdiskat 與市政地價稅 Grundskyld）即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（年度總房產稅、房屋價值稅、市政地價稅）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算丹麥 2026 房產稅、80% 稅基、DKK 9,007,000 累進門檻與各市政地價稅千分率",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 丹麥 Vurderingsstyrelsen 與 Skattestyrelsen 官方稅率明細與 A4 列印存檔"
+}

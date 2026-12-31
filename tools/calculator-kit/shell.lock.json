@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "dk-bolig-skat",
+  "defaultLang": "da",
+  "accent": "#b91c1c",
+  "accentSoft": "#fef2f2",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "f46819256310d577beda9b55e12fa2eeafadca40f58932e6acf23abb822085ab",
+    "site.js": "549dc78b34ac3187dd69e9b5416c175c026c55e8f1db85df0a07c24e5158537d",
+    "download.js": "9c717f68cde76f181aaff449da732f754b1049c33eb2dea7e3e5fc65b20351f7",
+    "style.css": "5a6c8a1730b69ee704306ce666df4b452930e2cb09b3f3e3f8326e9b115a6dbf"
+  }
+}

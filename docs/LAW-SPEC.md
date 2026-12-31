@@ -7,7 +7,7 @@
 - **Active Law Window**: `2026-01-01` to `2026-12-31`
 - **Review Due (`reviewDue`)**: `2027-01-15`
 - **Currency & Rounding**: DKK (kr); rounded half-up to 2 decimal places (`r2`).
-- **R0 Status**: `DRAFT`
+- **R0 Status**: `R0-VERIFIED`
 
 ## 2. Official Primary Sources
 | ID | Authority | Document / Page | Official URL |
@@ -46,10 +46,11 @@ totalHousingTaxDkk = round2(evTaxDkk + gsTaxDkk)
 5. **Case 5 (Zero land value DKK 2.5M -> EV 10,200, GS 0, total DKK 10,200)**: `propertyValDkk=2500000, landValDkk=0, municipalPromille=7.4, totalHousingTaxDkk=10200` (S1).
 
 ## 5. Uncertainties & Open Questions
-- Runtime discrepancy (`MISMATCH`, `HIGH`): `calc.js` (`calculateEjendomsvaerdiskat`) matches 2026 *ejendomsværdiskat* across all 5 cases (`80%` base, `5.1‰/14‰`, `DKK 9,007,000` limit), but `calc.js`, `app.js`, and `index.html` completely omit municipal *grundskyld* (`landValDkk`, `municipalPromille`, `gsTaxDkk`), causing `totalHousingTaxDkk` to diverge on Cases 1–4.
+- None.
 
 ## 6. Change Verification Gate Log
 | Date | Verified By | Status | Summary | Sources Checked |
 |---|---|---|---|---|
 | 2026-12-31 | codex-law-backfill | `verified-enacted-in-force` | Verified Denmark 2026 Ejendomsværdiskat (80% base, 5.1‰/14‰ at DKK 9,007,000) and municipal Grundskyld across 5 independent spot checks before runtime audit. | S1, S2 |
 | 2026-12-31 | R0 Auditor P2-T3-B8 DK | `implementation-bug` | MISMATCH (HIGH): calc.js matches 2026 Ejendomsværdiskat on Cases 1-5, but completely omits municipal Grundskyld (diverging on Cases 1-4 totals). | S1, S2 |
+| 2026-12-31 | T1-URGENT #18 Upgrade | `verified-enacted-in-force` | Upgraded dk-bolig-skat to calculator-kit v1.2 implementing full 2026 Ejendomsværdiskat (80% base, 5.1‰/14.0‰ at DKK 9,007,000) AND municipal Grundskyld (80% land base × municipal promille 0..30‰); verified all 34 independent hand-calculated Oracles. | S1, S2 |

@@ -1,0 +1,1098 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "dk-bolig-skat",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "4,000,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "50000000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "0.00",
+          0
+        ],
+        [
+          "4000000",
+          400000000
+        ],
+        [
+          "4000000.00",
+          400000000
+        ],
+        [
+          "11258750.00",
+          1125875000
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "4000000.123",
+          null
+        ]
+      ],
+      "basis": "DK-BOLIG-VAL: Strict non-negative DKK valuation parser (0.00..500000000.00, 2 decimal places / øre, ungrouped, unsigned)"
+    },
+    "fields": {
+      "propertyValField": {
+        "field": "propertyValDkk",
+        "outputId": "evTaxDkk",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "5000000.00",
+          2040000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "500000000.01",
+            null
+          ],
+          [
+            "4,000,000.00",
+            null
+          ],
+          [
+            "4000000.123",
+            null
+          ]
+        ],
+        "basis": "Public property valuation (ejendomsværdi) in DKK (0.00..500000000.00, ungrouped, <=2dp)"
+      },
+      "landValField": {
+        "field": "landValDkk",
+        "outputId": "gsTaxDkk",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1000000.00",
+          592000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0.01",
+            null
+          ],
+          [
+            "500000000.01",
+            null
+          ],
+          [
+            "1,500,000.00",
+            null
+          ],
+          [
+            "1500000.123",
+            null
+          ]
+        ],
+        "basis": "Public land valuation (grundværdi) in DKK (0.00..500000000.00, ungrouped, <=2dp)"
+      },
+      "municipalPromilleField": {
+        "field": "municipalPromille",
+        "outputId": "gsTaxDkk",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "5.1",
+          612000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0.1",
+            null
+          ],
+          [
+            "30.01",
+            null
+          ],
+          [
+            "7.125",
+            null
+          ],
+          [
+            "1,0.5",
+            null
+          ]
+        ],
+        "basis": "Municipal land tax rate (grundskyldspromille) in promille (0.00..30.00, <=2dp)"
+      }
+    },
+    "boundaries": {
+      "progressionLimitFlag": {
+        "field": "propertyValDkk",
+        "outputId": "aboveProgressionLimit",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "11258749.99",
+          false
+        ],
+        "at": [
+          "11258750.00",
+          false
+        ],
+        "after": [
+          "11258750.01",
+          true
+        ],
+        "basis": "2026 Ejendomsværdiskat progression boundary: 80% of DKK 11,258,750.00 = DKK 9,007,000.00 exact (5.1‰ only); DKK 11,258,750.01 crosses into 14.0‰ tier"
+      },
+      "progressionTier2Tax": {
+        "field": "propertyValDkk",
+        "outputId": "evTier2TaxDkk",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "11258749.00",
+          0
+        ],
+        "at": [
+          "11258750.00",
+          0
+        ],
+        "after": [
+          "11259750.00",
+          1120
+        ],
+        "basis": "Tier 2 (14.0‰) ejendomsværdiskat is 0 up to DKK 11,258,750.00; +1,000 DKK property (+800 DKK base) incurs 800 * 14‰ = DKK 11.20 (1,120 øre)"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "4000000.00",
+        "landValDkk": "1500000.00",
+        "municipalPromille": "7.4"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 320000000,
+        "taxableLandBaseDkk": 120000000,
+        "evTier1BaseDkk": 320000000,
+        "evTier2BaseDkk": 0,
+        "evTier1TaxDkk": 1632000,
+        "evTier2TaxDkk": 0,
+        "evTaxDkk": 1632000,
+        "gsTaxDkk": 888000,
+        "totalHousingTaxDkk": 2520000,
+        "monthlyHousingTaxDkk": 210000,
+        "effectiveTaxBps": 63,
+        "aboveProgressionLimit": false
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: Standard house DKK 4M / 1.5M land @ 7.4‰ — bProp=3.2M*5.1‰=16,320; bLand=1.2M*7.4‰=8,880; total=25,200; monthly=2,100"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "5000000.00",
+        "landValDkk": "1000000.00",
+        "municipalPromille": "5.1"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 400000000,
+        "taxableLandBaseDkk": 80000000,
+        "evTaxDkk": 2040000,
+        "gsTaxDkk": 408000,
+        "totalHousingTaxDkk": 2448000,
+        "monthlyHousingTaxDkk": 204000,
+        "aboveProgressionLimit": false
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: Copenhagen DKK 5M / 1M land @ 5.1‰ — bProp=4M*5.1‰=20,400; bLand=800k*5.1‰=4,080; total=24,480"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "11258750.00",
+        "landValDkk": "3000000.00",
+        "municipalPromille": "5.1"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 900700000,
+        "taxableLandBaseDkk": 240000000,
+        "evTier1BaseDkk": 900700000,
+        "evTier2BaseDkk": 0,
+        "evTier1TaxDkk": 4593570,
+        "evTier2TaxDkk": 0,
+        "evTaxDkk": 4593570,
+        "gsTaxDkk": 1224000,
+        "totalHousingTaxDkk": 5817570,
+        "aboveProgressionLimit": false
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: Exact 2026 progression boundary DKK 11,258,750 / 3M @ 5.1‰ — bProp=9,007,000 exact -> EV=45,935.70; bLand=2.4M*5.1‰=12,240; total=58,175.70"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "15000000.00",
+        "landValDkk": "4000000.00",
+        "municipalPromille": "6.0"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 1200000000,
+        "taxableLandBaseDkk": 320000000,
+        "evTier1BaseDkk": 900700000,
+        "evTier2BaseDkk": 299300000,
+        "evTier1TaxDkk": 4593570,
+        "evTier2TaxDkk": 4190200,
+        "evTaxDkk": 8783770,
+        "gsTaxDkk": 1920000,
+        "totalHousingTaxDkk": 10703770,
+        "aboveProgressionLimit": true
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: High-value DKK 15M / 4M land @ 6.0‰ — EV=45,935.70 + 2,993,000*14‰(41,902)=87,837.70; GS=3.2M*6‰=19,200; total=107,037.70"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "2500000.00",
+        "landValDkk": "0.00",
+        "municipalPromille": "7.4"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 200000000,
+        "taxableLandBaseDkk": 0,
+        "evTaxDkk": 1020000,
+        "gsTaxDkk": 0,
+        "totalHousingTaxDkk": 1020000,
+        "monthlyHousingTaxDkk": 85000,
+        "aboveProgressionLimit": false
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: Zero land value DKK 2.5M / 0 land @ 7.4‰ — bProp=2M*5.1‰=10,200; bLand=0 -> GS=0; total=10,200"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "11258749.99",
+        "landValDkk": "0.00",
+        "municipalPromille": "7.4"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 900699999,
+        "evTier1BaseDkk": 900699999,
+        "evTier2BaseDkk": 0,
+        "evTaxDkk": 4593570,
+        "evTier2TaxDkk": 0,
+        "aboveProgressionLimit": false
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Boundary 1 øre below 2026 progression limit (DKK 11,258,749.99) — 1125874999*80/100=900699999.2->900699999; *51/10000=4593569.9949->4593570; tier2=0"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "11258750.01",
+        "landValDkk": "0.00",
+        "municipalPromille": "7.4"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 900700001,
+        "evTier1BaseDkk": 900700000,
+        "evTier2BaseDkk": 1,
+        "evTier1TaxDkk": 4593570,
+        "evTier2TaxDkk": 0,
+        "evTaxDkk": 4593570,
+        "aboveProgressionLimit": true
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Boundary 1 øre above 2026 progression limit (DKK 11,258,750.01) — 1125875001*80/100=900700000.8->900700001; tier2Base=1 øre -> 1*140/10000=0.014->0 øre; flag=true"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "11259750.00",
+        "landValDkk": "0.00",
+        "municipalPromille": "7.4"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 900780000,
+        "evTier2BaseDkk": 80000,
+        "evTier1TaxDkk": 4593570,
+        "evTier2TaxDkk": 1120,
+        "evTaxDkk": 4594690,
+        "aboveProgressionLimit": true
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Progression tier 2 +1,000 DKK property above boundary (DKK 11,259,750) — tier2Base=800 DKK -> 800*14‰=11.20 DKK (1,120 øre); EV=45,946.90"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "0.00",
+        "landValDkk": "0.00",
+        "municipalPromille": "7.4"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 0,
+        "taxableLandBaseDkk": 0,
+        "evTaxDkk": 0,
+        "gsTaxDkk": 0,
+        "totalHousingTaxDkk": 0,
+        "monthlyHousingTaxDkk": 0,
+        "effectiveTaxBps": 0,
+        "aboveProgressionLimit": false
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Both property and land valuations zero (DKK 0 / 0) — Zero valuation -> 0 tax, effectiveTaxBps=0 (no div-by-zero)"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "0.00",
+        "landValDkk": "2000000.00",
+        "municipalPromille": "7.4"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 0,
+        "taxableLandBaseDkk": 160000000,
+        "evTaxDkk": 0,
+        "gsTaxDkk": 1184000,
+        "totalHousingTaxDkk": 1184000,
+        "effectiveTaxBps": 0,
+        "aboveProgressionLimit": false
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Empty building plot only (DKK 0 property / 2M land @ 7.4‰) — Plot only: EV=0, bLand=1.6M*7.4‰=11,840; effectiveTaxBps=0 since propertyVal=0"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "4000000.00",
+        "landValDkk": "1500000.00",
+        "municipalPromille": "0"
+      },
+      "expected": {
+        "evTaxDkk": 1632000,
+        "gsTaxDkk": 0,
+        "totalHousingTaxDkk": 1632000
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Zero municipal promille (0.00‰) yields 0 grundskyld — 0‰ promille -> GS=0, total=EV=16,320"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "4000000.00",
+        "landValDkk": "1500000.00",
+        "municipalPromille": "30"
+      },
+      "expected": {
+        "evTaxDkk": 1632000,
+        "gsTaxDkk": 3600000,
+        "totalHousingTaxDkk": 5232000,
+        "monthlyHousingTaxDkk": 436000
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Maximum statutory municipal promille (30.00‰) — bLand=1.2M*30‰=36,000; EV=16,320; total=52,320"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "3200000.00",
+        "landValDkk": "600000.00",
+        "municipalPromille": "7.1"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 256000000,
+        "taxableLandBaseDkk": 48000000,
+        "evTaxDkk": 1305600,
+        "gsTaxDkk": 340800,
+        "totalHousingTaxDkk": 1646400,
+        "monthlyHousingTaxDkk": 137200
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Aarhus apartment DKK 3.2M / 600k land @ 7.1‰ — bProp=2.56M*5.1‰=13,056; bLand=480k*7.1‰=3,408; total=16,464"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "6500000.00",
+        "landValDkk": "1800000.00",
+        "municipalPromille": "5.1"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 520000000,
+        "taxableLandBaseDkk": 144000000,
+        "evTaxDkk": 2652000,
+        "gsTaxDkk": 734400,
+        "totalHousingTaxDkk": 3386400,
+        "monthlyHousingTaxDkk": 282200
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Frederiksberg apartment DKK 6.5M / 1.8M land @ 5.1‰ — bProp=5.2M*5.1‰=26,520; bLand=1.44M*5.1‰=7,344; total=33,864"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "3500000.00",
+        "landValDkk": "1200000.00",
+        "municipalPromille": "8.2"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 280000000,
+        "taxableLandBaseDkk": 96000000,
+        "evTaxDkk": 1428000,
+        "gsTaxDkk": 787200,
+        "totalHousingTaxDkk": 2215200,
+        "monthlyHousingTaxDkk": 184600
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Odense villa DKK 3.5M / 1.2M land @ 8.2‰ — bProp=2.8M*5.1‰=14,280; bLand=960k*8.2‰=7,872; total=22,152"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "2800000.00",
+        "landValDkk": "900000.00",
+        "municipalPromille": "9.6"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 224000000,
+        "taxableLandBaseDkk": 72000000,
+        "evTaxDkk": 1142400,
+        "gsTaxDkk": 691200,
+        "totalHousingTaxDkk": 1833600,
+        "monthlyHousingTaxDkk": 152800
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Aalborg house DKK 2.8M / 900k land @ 9.6‰ — bProp=2.24M*5.1‰=11,424; bLand=720k*9.6‰=6,912; total=18,336"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "12500000.00",
+        "landValDkk": "5000000.00",
+        "municipalPromille": "3.1"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 1000000000,
+        "taxableLandBaseDkk": 400000000,
+        "evTier1BaseDkk": 900700000,
+        "evTier2BaseDkk": 99300000,
+        "evTier1TaxDkk": 4593570,
+        "evTier2TaxDkk": 1390200,
+        "evTaxDkk": 5983770,
+        "gsTaxDkk": 1240000,
+        "totalHousingTaxDkk": 7223770,
+        "aboveProgressionLimit": true
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Gentofte villa DKK 12.5M / 5M land @ 3.1‰ (triggers 14‰ tier) — bProp=10M; tier2=993,000*14‰=13,902; EV=59,837.70; GS=4M*3.1‰=12,400; total=72,237.70"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "1200000.00",
+        "landValDkk": "350000.00",
+        "municipalPromille": "14.5"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 96000000,
+        "taxableLandBaseDkk": 28000000,
+        "evTaxDkk": 489600,
+        "gsTaxDkk": 406000,
+        "totalHousingTaxDkk": 895600
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Rural Jutland house DKK 1.2M / 350k land @ 14.5‰ — bProp=960k*5.1‰=4,896; bLand=280k*14.5‰=4,060; total=8,956"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "2200000.00",
+        "landValDkk": "1100000.00",
+        "municipalPromille": "7.9"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 176000000,
+        "taxableLandBaseDkk": 88000000,
+        "evTaxDkk": 897600,
+        "gsTaxDkk": 695200,
+        "totalHousingTaxDkk": 1592800
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Summerhouse (sommerhus) DKK 2.2M / 1.1M land @ 7.9‰ — bProp=1.76M*5.1‰=8,976; bLand=880k*7.9‰=6,952; total=15,928"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "3000000.00",
+        "landValDkk": "1600000.00",
+        "municipalPromille": "10.25"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 240000000,
+        "taxableLandBaseDkk": 128000000,
+        "evTaxDkk": 1224000,
+        "gsTaxDkk": 1312000,
+        "totalHousingTaxDkk": 2536000
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Two-decimal municipal promille (10.25‰) on DKK 1.6M land — bProp=2.4M*5.1‰=12,240; bLand=1.28M*10.25‰=13,120; total=25,360"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "25000000.00",
+        "landValDkk": "10000000.00",
+        "municipalPromille": "4.5"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 2000000000,
+        "taxableLandBaseDkk": 800000000,
+        "evTier1BaseDkk": 900700000,
+        "evTier2BaseDkk": 1099300000,
+        "evTier1TaxDkk": 4593570,
+        "evTier2TaxDkk": 15390200,
+        "evTaxDkk": 19983770,
+        "gsTaxDkk": 3600000,
+        "totalHousingTaxDkk": 23583770,
+        "aboveProgressionLimit": true
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Ultra-luxury Strandvejen estate DKK 25M / 10M land @ 4.5‰ — bProp=20M; tier2=10,993,000*14‰=153,902; EV=199,837.70; GS=8M*4.5‰=36,000; total=235,837.70"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "50000000.00",
+        "landValDkk": "15000000.00",
+        "municipalPromille": "5.1"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 4000000000,
+        "taxableLandBaseDkk": 1200000000,
+        "evTier2BaseDkk": 3099300000,
+        "evTier2TaxDkk": 43390200,
+        "evTaxDkk": 47983770,
+        "gsTaxDkk": 6120000,
+        "totalHousingTaxDkk": 54103770,
+        "aboveProgressionLimit": true
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Estate DKK 50M / 15M land @ 5.1‰ — bProp=40M; tier2=30,993,000*14‰=433,902; EV=479,837.70; GS=12M*5.1‰=61,200; total=541,037.70"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "100000000.00",
+        "landValDkk": "25000000.00",
+        "municipalPromille": "6.5"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 8000000000,
+        "taxableLandBaseDkk": 2000000000,
+        "evTier2BaseDkk": 7099300000,
+        "evTier2TaxDkk": 99390200,
+        "evTaxDkk": 103983770,
+        "gsTaxDkk": 13000000,
+        "totalHousingTaxDkk": 116983770,
+        "aboveProgressionLimit": true
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Estate DKK 100M / 25M land @ 6.5‰ — bProp=80M; tier2=70,993,000*14‰=993,902; EV=1,039,837.70; GS=20M*6.5‰=130,000; total=1,169,837.70"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "10000000.00",
+        "landValDkk": "2500000.00",
+        "municipalPromille": "7.4"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 800000000,
+        "taxableLandBaseDkk": 200000000,
+        "evTaxDkk": 4080000,
+        "gsTaxDkk": 1480000,
+        "totalHousingTaxDkk": 5560000,
+        "aboveProgressionLimit": false
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "DKK 10M property / 2.5M land @ 7.4‰ (just under progression limit) — bProp=8M <= 9.007M -> EV=40,800; GS=2M*7.4‰=14,800; total=55,600"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "11250000.00",
+        "landValDkk": "2500000.00",
+        "municipalPromille": "7.4"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 900000000,
+        "evTier1BaseDkk": 900000000,
+        "evTier2BaseDkk": 0,
+        "evTaxDkk": 4590000,
+        "gsTaxDkk": 1480000,
+        "totalHousingTaxDkk": 6070000,
+        "aboveProgressionLimit": false
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "DKK 11.25M property / 2.5M land @ 7.4‰ (8,750 DKK under limit) — bProp=9.0M <= 9.007M -> EV=45,900; GS=14,800; total=60,700"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "11500000.00",
+        "landValDkk": "3000000.00",
+        "municipalPromille": "7.4"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 920000000,
+        "evTier1BaseDkk": 900700000,
+        "evTier2BaseDkk": 19300000,
+        "evTier1TaxDkk": 4593570,
+        "evTier2TaxDkk": 270200,
+        "evTaxDkk": 4863770,
+        "gsTaxDkk": 1776000,
+        "totalHousingTaxDkk": 6639770,
+        "aboveProgressionLimit": true
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "DKK 11.5M property / 3M land @ 7.4‰ (just above progression limit) — bProp=9.2M; tier2=193,000*14‰=2,702; EV=48,637.70; GS=2.4M*7.4‰=17,760; total=66,397.70"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "1000000.00",
+        "landValDkk": "200000.00",
+        "municipalPromille": "5.1"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 80000000,
+        "taxableLandBaseDkk": 16000000,
+        "evTaxDkk": 408000,
+        "gsTaxDkk": 81600,
+        "totalHousingTaxDkk": 489600,
+        "monthlyHousingTaxDkk": 40800,
+        "effectiveTaxBps": 49
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Small studio DKK 1,000,000 / 200,000 land @ 5.1‰ — bProp=800k*5.1‰=4,080; bLand=160k*5.1‰=816; total=4,896; eff=48.96bps->49"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "500000.00",
+        "landValDkk": "150000.00",
+        "municipalPromille": "12.0"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 40000000,
+        "taxableLandBaseDkk": 12000000,
+        "evTaxDkk": 204000,
+        "gsTaxDkk": 144000,
+        "totalHousingTaxDkk": 348000,
+        "monthlyHousingTaxDkk": 29000,
+        "effectiveTaxBps": 70
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Small cottage DKK 500,000 / 150,000 land @ 12.0‰ — bProp=400k*5.1‰=2,040; bLand=120k*12‰=1,440; total=3,480; eff=69.6bps->70"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "1234567.89",
+        "landValDkk": "456789.12",
+        "municipalPromille": "7.35"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 98765431,
+        "taxableLandBaseDkk": 36543130,
+        "evTaxDkk": 503704,
+        "gsTaxDkk": 268592,
+        "totalHousingTaxDkk": 772296,
+        "monthlyHousingTaxDkk": 64358
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "HALF_UP rounding check on odd property & land øre (DKK 1,234,567.89 / 456,789.12 @ 7.35‰) — bProp=123456789*0.8=98765431.2->98765431; EV=98765431*51/10000=503703.6981->503704; bLand=45678912*0.8=36543129.6->36543130; GS=36543130*735/100000=268592.0055->268592; total=772296; /12=64358"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "100.05",
+        "landValDkk": "1.01",
+        "municipalPromille": "10.0"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 8004,
+        "taxableLandBaseDkk": 81,
+        "evTaxDkk": 41,
+        "gsTaxDkk": 1,
+        "totalHousingTaxDkk": 42
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "HALF_UP tie-breaking check on 80% base (DKK 100.05 -> 80.04; DKK 1.01 -> 0.808 -> 0.81) — bProp=10005*80/100=8004; EV=8004*51/10000=40.8204->41; bLand=101*80/100=80.8->81; GS=81*1000/100000=0.81->1; total=42"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "4500000.00",
+        "landValDkk": "2000000.00",
+        "municipalPromille": "20.0"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 360000000,
+        "taxableLandBaseDkk": 160000000,
+        "evTaxDkk": 1836000,
+        "gsTaxDkk": 3200000,
+        "totalHousingTaxDkk": 5036000
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "High municipal promille 20.0‰ on DKK 2M land — bProp=3.6M*5.1‰=18,360; bLand=1.6M*20‰=32,000; total=50,360"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "6000000.00",
+        "landValDkk": "3000000.00",
+        "municipalPromille": "1.5"
+      },
+      "expected": {
+        "taxablePropertyBaseDkk": 480000000,
+        "taxableLandBaseDkk": 240000000,
+        "evTaxDkk": 2448000,
+        "gsTaxDkk": 360000,
+        "totalHousingTaxDkk": 2808000,
+        "monthlyHousingTaxDkk": 234000
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "Low municipal promille 1.5‰ on DKK 3M land — bProp=4.8M*5.1‰=24,480; bLand=2.4M*1.5‰=3,600; total=28,080; monthly=2,340"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-01-01",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "4000000.00",
+        "landValDkk": "1500000.00",
+        "municipalPromille": "7.4"
+      },
+      "expected": {
+        "evTaxDkk": 1632000,
+        "gsTaxDkk": 888000,
+        "totalHousingTaxDkk": 2520000
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "2026-01-01 start-of-year effective window check — Valid on 2026-01-01 start of effective window"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "dk-bolig-skat-2026",
+      "input": {
+        "propertyValDkk": "15000000.00",
+        "landValDkk": "4000000.00",
+        "municipalPromille": "6.0"
+      },
+      "expected": {
+        "evTaxDkk": 8783770,
+        "gsTaxDkk": 1920000,
+        "totalHousingTaxDkk": 10703770,
+        "aboveProgressionLimit": true
+      },
+      "sourceRefs": [
+        "https://www.vurderingsportalen.dk/ejerbolig/boligskat/"
+      ],
+      "derivation": [
+        "2026-12-31 end-of-year effective window check — Valid on 2026-12-31 last day of effective window"
+      ]
+    }
+  ]
+}
