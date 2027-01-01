@@ -81,7 +81,8 @@ const messages = {
     clearCorruptOnly: 'Ryd kun beskadigede data',
     resetInputsToo: 'Ryd data og nulstil felter',
     clearFailedNotice: 'Kunne ikke rydde browserlager — prøv igen herunder.',
-    retryClear: 'Prøv igen'
+    retryClear: 'Prøv igen',
+    shareApp: "Del denne app"
   },
   en: {
     title: 'DK Boligskat 2026 — Property Value Tax & Grundskyld',
@@ -163,7 +164,8 @@ const messages = {
     clearCorruptOnly: 'Clear corrupt data only',
     resetInputsToo: 'Clear data & reset inputs',
     clearFailedNotice: 'Could not clear browser storage — retry below.',
-    retryClear: 'Retry clear'
+    retryClear: 'Retry clear',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '丹麥 2026 房產稅 — 房屋價值稅與市政地價稅',
@@ -245,7 +247,8 @@ const messages = {
     clearCorruptOnly: '僅清除損毀資料',
     resetInputsToo: '清除資料並重設欄位',
     clearFailedNotice: '無法清除瀏覽器儲存空間 — 請點下方重試。',
-    retryClear: '重試清除'
+    retryClear: '重試清除',
+    shareApp: "分享這個 App"
   }
 };
 
